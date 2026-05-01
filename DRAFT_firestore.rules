@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Auth Helpers
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && data.userId == request.auth.uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Entity Validations
+    function isValidTransaction(data) {
+      let gpTypes = ["Normal", "Microtipped Laranja", "Microtipped", "Branca", "PRO"];
+      let moveTypes = ["Entrada", "Saída", "Trifilação", "Corte", "Refugo"];
+      
+      return data.keys().hasAll(['guttaPerchaType', 'movementType', 'weight', 'createdAt', 'userId'])
+        && data.keys().size() == 5
+        && data.guttaPerchaType in gpTypes
+        && data.movementType in moveTypes
+        && data.weight is number && data.weight > 0
+        && data.userId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidTip(data) {
+      let gpTypes = ["Normal", "Microtipped Laranja", "Microtipped", "Branca", "PRO"];
+      let statusTypes = ["Ativa", "Inativa"];
+      
+      return data.keys().hasAll(['name', 'guttaPerchaType', 'weight', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().size() == 6
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.guttaPerchaType in gpTypes
+        && data.weight is number && data.weight > 0
+        && data.status in statusTypes
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(transactionId) && isValidTransaction(request.resource.data);
+      allow update, delete: if false; // Transactions are immutable audit logs
+    }
+
+    match /tips/{tipId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(tipId) && isValidTip(request.resource.data);
+      allow update: if isSignedIn() && isValidId(tipId) && isValidTip(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt; // Prevent changing creation date
+      allow delete: if isSignedIn();
+    }
+  }
+}

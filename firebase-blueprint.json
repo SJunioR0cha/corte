@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Register of movements for Gutta Percha inventory",
+      "type": "object",
+      "properties": {
+        "guttaPerchaType": {
+          "type": "string",
+          "enum": [
+            "Gutta Percha Normal",
+            "Gutta Percha Microtipped Laranja",
+            "Gutta Percha Microtipped",
+            "Gutta Percha Branca",
+            "Gutta Percha PRO",
+            "Endoflow"
+          ]
+        },
+        "movementType": {
+          "type": "string",
+          "enum": [
+            "Entrada",
+            "Saída",
+            "Trifilação",
+            "Corte",
+            "Refugo"
+          ],
+          "description": "Trifilação moves from Laminada to Trifilada. Corte consumes Trifilada. Refugo adds to Refugo bucket."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Weight in kg"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "userId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "guttaPerchaType",
+        "movementType",
+        "weight",
+        "createdAt"
+      ]
+    },
+    "GuttaTip": {
+      "title": "Gutta Tip",
+      "description": "Registration of Gutta Percha Tips (Pontas)",
+      "type": "object",
+      "properties": {
+        "productName": {
+          "type": "string",
+          "description": "Name of the main product"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name or specification of the tip"
+        },
+        "guttaPerchaType": {
+          "type": "string",
+          "enum": [
+            "Gutta Percha Normal",
+            "Gutta Percha Microtipped Laranja",
+            "Gutta Percha Microtipped",
+            "Gutta Percha Branca",
+            "Gutta Percha PRO",
+            "Endoflow"
+          ]
+        },
+        "weight": {
+          "type": "number",
+          "description": "Standard weight of this tip"
+        },
+        "observations": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productName",
+        "name",
+        "guttaPerchaType",
+        "weight"
+      ]
+    }
+  },
+  "firestore": {
+    "transactions": {
+      "schema": "Transaction",
+      "description": "Collection of all inventory movements"
+    },
+    "tips": {
+      "schema": "GuttaTip",
+      "description": "Registration of Gutta Percha production items"
+    },
+    "employees": {
+      "schema": {
+        "title": "Employee",
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "active": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["name", "active"]
+      },
+      "description": "Register of employees for accountability"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Corte e Pesagem - Gutta Percha",
+  "description": "Sistema para controle de estoque, trifilação, corte e pesagem de diferentes tipos de Gutta Percha, com dashboard de saldos e cadastro de pontas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
